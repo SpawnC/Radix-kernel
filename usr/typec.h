@@ -1,6 +1,7 @@
 #ifndef TYPEC_H
 #define TYPEC_H
 #include <stdint.h>
+#include <stddef.h>
 typedef char chr;
 typedef unsigned int   uns_int;
 typedef unsigned char  uns_chr;
@@ -17,7 +18,7 @@ typedef uint64_t ut64;
 typedef float       flt32;
 typedef double      flt64;
 typedef long double flt128;
-typedef const char* cstchr;   
-typedef void*       adrs;   
-typedef size_t      usize;  
-#endif 
+typedef const char* cstchr;
+typedef void*       adrs;
+typedef size_t      usize;
+#endif
