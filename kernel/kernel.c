@@ -1,37 +1,46 @@
-//kernel.c - Radix kernel entry point
+// kernel.c
 //15.03.2026
 #include "usr/typec.h"
+#include "plug/print.h"
 #include "drivers/vga/vga.h"
-extern void vga_set_mode_13h(void);
-extern void vga_set_mode_text(void);
-extern void vga_put_pixel(int x, int y, ut8 color);
-static ut8 wait_key(void) {
-    ut8 scancode;
-    do {
-        __asm__ volatile ("inb $0x60, %0" : "=a"(scancode));
-    } while (scancode & 0x80);
-    return scancode;
-}
-void kernel_main(void) {
-    vga_init();
+#include "drivers/keyboard/keyboard.h"
+#include "kernel/gdt.h"
+#include "kernel/idt.h"
+#include "kernel/pic.h"
+#define MULTIBOOT_MAGIC 0x2BADB002
+static void graphics_demo(void) {
     vga_set_mode_13h();
-    //demo
     for (int y = 80; y < 120; y++) {
-        for (int x = 120; x < 200; x++) {
-            vga_put_pixel(x, y, 0x0F);
+        for (int x = 100; x < 220; x++) {
+            vga_put_pixel(x, y, 0xFF);        /* 0xFF = white in the 3-3-2 palette */
         }
     }
-    wait_key();
+    keyboard_read();                          /* any key returns to text mode */
     vga_set_mode_text();
-    chr* vm = (chr*)0xb8000;
-    cstchr* hfk = "Hello from kernel!";
-    int i = 0;
-    while (hfk[i] != '\0') {
-        vm[i * 2] = hfk[i];
-        vm[i * 2 + 1] = 0x02;
-        i++;
+    console_clear();
+    print("Back in text mode\n> ");
+}
+void kernel_main(ut32 magic, ut32 mbi) {
+    (void)mbi;
+    vga_init();                              
+    console_clear();
+    print("Radix kernel\n");
+    if (magic != MULTIBOOT_MAGIC) {
+        print("warning: not booted by a multiboot loader\n");
     }
-    while (1) {
-        __asm__ volatile ("hlt");
+    gdt_init();
+    idt_init();
+    pic_remap();
+    keyboard_init();
+    __asm__ volatile ("sti");
+    print("Type something. F1 = graphics demo.\n> ");
+    for (;;) {
+        int key = keyboard_read();
+        if (key == KEY_F1) {
+            graphics_demo();
+        } else if (key < 0x100) {
+            console_putc((chr)key);
+            if (key == '\n') print("> ");
+        }
     }
 }
