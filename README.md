@@ -1,5 +1,5 @@
 # Radix Kernel
-
+deepseek idi naxuy
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Development](https://img.shields.io/badge/Status-Development-orange)](https://github.com/SirThan01/Radix-kernel)
 
