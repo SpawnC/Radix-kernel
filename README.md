@@ -30,9 +30,11 @@ When reporting an issue, include:
 
 Requirements:
 - gcc (i686-elf cross-compiler recommended)
-- nasm
+- NASM
 - qemu-system-x86
 - make
+
+The current source tree can compile its C translation units with a 32-bit freestanding GCC toolchain. A complete kernel link additionally requires NASM for `kernel/boot.asm` and `drivers/keyboard/keyboard.asm`, plus a Multiboot-capable emulator/loader for runtime testing. The keyboard API exposes `KEY_F1` through `KEY_F10`; F1 opens the graphics demo.
 
 bash
 ```
